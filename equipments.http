@@ -1,60 +1,52 @@
 @host = http://localhost:3000/v1
 
-### อ่านรายการทั้งหมด (ค่าเริ่มต้น) -> คาดหวัง 200
-GET {{host}}/equipments
+### 1. รายการปกติ + กรอง type/status และแบ่งหน้า -> 200
+GET {{host}}/equipments?type=camera&status=available&page=1&limit=5
 
-### แบ่งหน้า -> คาดหวัง 200
-GET {{host}}/equipments?page=2&limit=3
+### 2. limit เกินขอบเขต -> 400
+GET {{host}}/equipments?limit=100
 
-### กรอง type และ status พร้อมกัน -> คาดหวัง 200
-GET {{host}}/equipments?type=laptop&status=available
-
-### ค้นหาจากชื่อ (ไม่แยกตัวพิมพ์เล็กใหญ่) -> คาดหวัง 200
-GET {{host}}/equipments/search?q=macbook
-
-### อ่านรายตัว -> คาดหวัง 200
-GET {{host}}/equipments/1
-
-### สร้างรายการใหม่ -> คาดหวัง 201
+### 3. POST status เป็น repair แต่ pricePerDay ไม่ใช่ 0 -> 400
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "Canon EOS R50",
+  "name": "กล้อง DSLR ตัวที่ 1",
   "type": "camera",
+  "status": "repair",
+  "pricePerDay": 250,
+  "year": 2566
+}
+
+### 4. POST แอบส่ง id มาด้วย -> 201 (id ถูกตัดทิ้ง)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "id": 88,
+  "name": "โปรเจกเตอร์ห้องประชุม",
+  "type": "projector",
   "status": "available",
-  "pricePerDay": 900,
+  "pricePerDay": 300,
   "year": 2567
 }
 
-### แก้ไขบางส่วน -> คาดหวัง 200
-PATCH {{host}}/equipments/2
+### 5. PATCH Body ว่าง {} -> 400
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### 6. PATCH ส่ง { "id": 50 } -> 400
+PATCH {{host}}/equipments/1
 Content-Type: application/json
 
 {
-  "status": "available"
+  "id": 50
 }
 
-### ลบรายการ -> คาดหวัง 204
-DELETE {{host}}/equipments/11
+### 7. id ไม่ใช่ตัวเลข -> 400 (ParseIntPipe)
+GET {{host}}/equipments/abc
 
-### [ผิด 1] type ไม่อยู่ในรายการ -> คาดหวัง 400
-GET {{host}}/equipments?type=drone
-
-### [ผิด 2] status ไม่อยู่ในรายการ -> คาดหวัง 400
-GET {{host}}/equipments?status=missing
-
-### [ผิด 3] ข้อมูลสร้างนอกขอบเขต (pricePerDay / year) -> คาดหวัง 400
-POST {{host}}/equipments
-Content-Type: application/json
-
-{
-  "name": "Invalid Item",
-  "type": "laptop",
-  "status": "available",
-  "pricePerDay": 7000,
-  "year": 2540
-}
-
-### [ผิด 4] ไม่พบรายการ -> คาดหวัง 404
+### 8. ไม่พบข้อมูล -> 404
 GET {{host}}/equipments/999

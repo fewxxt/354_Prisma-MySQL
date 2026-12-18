@@ -1,0 +1,61 @@
+@host = http://localhost:3000/v1
+
+### 1. แบ่งหน้า -> 200
+GET {{host}}/books?page=1&limit=3
+
+### 2. page=0 -> 400
+GET {{host}}/books?page=0
+
+### 3. limit=100 -> 400
+GET {{host}}/books?limit=100
+
+### 4. category ไม่ถูกต้อง -> 400
+GET {{host}}/books?category=unknown
+
+### 5. search ค่าว่าง -> 400
+GET {{host}}/books/search?q=
+
+### 6. POST ขาด title และ price ติดลบ -> 400
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": -50,
+  "year": 2567
+}
+
+### 7. POST แอบส่ง id และฟิลด์เกิน -> 201 (id ถูกตัดทิ้ง)
+POST {{host}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "หนังสือทดสอบ Zod",
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": 250,
+  "year": 2567,
+  "isVerified": true
+}
+
+### 8. PATCH Body ว่าง {} -> 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 9. PATCH ส่ง { "id": 99 } -> 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 10. id ไม่ใช่ตัวเลข -> 400 (ParseIntPipe)
+GET {{host}}/books/abc
+
+### 11. ไม่พบข้อมูล -> 404
+GET {{host}}/books/99

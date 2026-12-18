@@ -1,0 +1,52 @@
+@host = http://localhost:3000/v1
+
+### 1. กรอง room และแบ่งหน้า -> 200
+GET {{host}}/bookings?room=R301&page=1&limit=5
+
+### 2. วันที่ไม่มีอยู่จริงในปฏิทิน -> 400
+GET {{host}}/bookings?date=2026-02-31
+
+### 3. POST เวลาสิ้นสุด (startHour + hours) เกิน 20 นาฬิกา -> 400
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "room": "R301",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-05-10",
+  "startHour": 18,
+  "hours": 3
+}
+
+### 4. POST แอบส่ง id มาด้วย -> 201 (id ถูกตัดทิ้ง)
+POST {{host}}/bookings
+Content-Type: application/json
+
+{
+  "id": 50,
+  "room": "R302",
+  "bookedBy": "ผู้ทดสอบ",
+  "date": "2026-05-10",
+  "startHour": 9,
+  "hours": 2
+}
+
+### 5. PATCH Body ว่าง {} -> 400
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{}
+
+### 6. PATCH ส่ง { "id": 99 } -> 400
+PATCH {{host}}/bookings/1
+Content-Type: application/json
+
+{
+  "id": 99
+}
+
+### 7. id ไม่ใช่ตัวเลข -> 400 (ParseIntPipe)
+GET {{host}}/bookings/abc
+
+### 8. ไม่พบข้อมูล -> 404
+GET {{host}}/bookings/999

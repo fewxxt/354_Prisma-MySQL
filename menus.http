@@ -1,61 +1,52 @@
 @host = http://localhost:3000/v1
 
-### 1. อ่านรายการอาหารทั้งหมด (ค่าเริ่มต้น) -> คาดหวัง 200
-GET {{host}}/menus
+### 1. กรอง maxPrice และแบ่งหน้า -> 200
+GET {{host}}/menus?maxPrice=120&page=1&limit=5
 
-### 2. แบ่งหน้า -> คาดหวัง 200
-GET {{host}}/menus?page=1&limit=4
+### 2. maxPrice ติดลบ -> 400
+GET {{host}}/menus?maxPrice=-10
 
-### 3. กรอง shop และ maxPrice พร้อมกัน -> คาดหวัง 200
-GET {{host}}/menus?shop=ก๋วยเตี๋ยวเรือลุงรงค์&maxPrice=55
-
-### 4. ค้นหาจากชื่ออาหารและชื่อร้าน (ไม่แยกตัวพิมพ์เล็กใหญ่) -> คาดหวัง 200
-GET {{host}}/menus/search?q=หวานใจ
-
-### 5. อ่านรายการอาหารรายตัว -> คาดหวัง 200
-GET {{host}}/menus/1
-
-### 6. เพิ่มรายการอาหารใหม่ -> คาดหวัง 201
+### 3. POST category เป็น drink แต่ spicyLevel ไม่ใช่ 0 -> 400
 POST {{host}}/menus
 Content-Type: application/json
 
 {
-  "name": "ข้าวไข่เจียวทรงเครื่อง",
-  "shop": "ครัวป้าสมศรี",
-  "category": "rice",
+  "name": "ชานมเผ็ด",
+  "shop": "ร้านหวานใจ",
+  "category": "drink",
   "price": 45,
-  "spicyLevel": 1
+  "spicyLevel": 2
 }
 
-### 7. แก้ไขข้อมูลบางส่วน -> คาดหวัง 200
-PATCH {{host}}/menus/2
+### 4. POST แอบส่ง id มาด้วย -> 201 (id ถูกตัดทิ้ง)
+POST {{host}}/menus
 Content-Type: application/json
 
 {
-  "price": 55,
+  "id": 77,
+  "name": "ข้าวกะเพราหมูกรอบ",
+  "shop": "ร้านตามสั่ง",
+  "category": "rice",
+  "price": 65,
   "spicyLevel": 3
 }
 
-### 8. ลบรายการอาหาร -> คาดหวัง 204
-DELETE {{host}}/menus/11
+### 5. PATCH Body ว่าง {} -> 400
+PATCH {{host}}/menus/1
+Content-Type: application/json
 
-### [ผิด 1] maxPrice ติดลบ -> คาดหวัง 400
-GET {{host}}/menus?maxPrice=-10
+{}
 
-### [ผิด 2] maxPrice ไม่ใช่จำนวนเต็ม -> คาดหวัง 400
-GET {{host}}/menus?maxPrice=abc
-
-### [ผิด 3] สร้างรายการอาหารนอกขอบเขต (price / spicyLevel) -> คาดหวัง 400
-POST {{host}}/menus
+### 6. PATCH ส่ง { "id": 99 } -> 400
+PATCH {{host}}/menus/1
 Content-Type: application/json
 
 {
-  "name": "เมนูทดสอบเกินขอบเขต",
-  "shop": "ครัวป้าสมศรี",
-  "category": "rice",
-  "price": 999,
-  "spicyLevel": 9
+  "id": 99
 }
 
-### [ผิด 4] ไม่พบรายการอาหาร -> คาดหวัง 404
+### 7. id ไม่ใช่ตัวเลข -> 400 (ParseIntPipe)
+GET {{host}}/menus/abc
+
+### 8. ไม่พบข้อมูล -> 404
 GET {{host}}/menus/999

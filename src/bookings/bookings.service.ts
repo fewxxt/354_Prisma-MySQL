@@ -14,18 +14,17 @@ export class BookingsService {
     ) {
         let filtered = this.items;
 
-        if (room) {
-            filtered = filtered.filter((item) => item.room === room);
+        if (room) { /* กรองเงื่อนไขตามห้องที่เลือก */
+            filtered = filtered.filter((item) => item.room === room); 
         }
-
         if (date) {
             filtered = filtered.filter((item) => item.date === date);
         }
 
-        const start = (page - 1) * limit;
+        const start = (page - 1) * limit; /* หาตำแหน่งเริ่มต้นของหน้าุ */
 
         return {
-            data: filtered.slice(start, start + limit),
+            data: filtered.slice(start, start + limit),  /* ตัดข้อมูลเฉพาะส่วนของหน้านั้น */
             meta: {
                 page,
                 limit,
@@ -35,12 +34,12 @@ export class BookingsService {
         };
     }
 
-    search(keyword: string): Booking[] {
+    search(keyword: string): Booking[] { 
         const k = keyword.toLowerCase();
         return this.items.filter((item) => item.bookedBy.toLowerCase().includes(k));
     }
 
-    findOne(id: number): Booking {
+    findOne(id: number): Booking { 
         const booking = this.items.find((item) => item.id === id);
         if (!booking) {
             throw new NotFoundException(`ไม่พบการจองห้องประชุมรหัส ${id}`);
@@ -48,20 +47,21 @@ export class BookingsService {
         return booking;
     }
 
-    create(input: Omit<Booking, 'id'>): Booking {
+    create(input: Omit<Booking, 'id'>): Booking { 
         const booking: Booking = { id: this.nextId++, ...input };
         this.items.push(booking);
         return booking;
     }
 
-    update(id: number, changes: Partial<Omit<Booking, 'id'>>): Booking {
+    update(id: number, changes: Partial<Omit<Booking, 'id'>>): Booking { /* แก้ไขการจอง */
         const booking = this.findOne(id);
         Object.assign(booking, changes);
         return booking;
     }
 
-    remove(id: number): void {
+    remove(id: number): void { 
         const booking = this.findOne(id);
         this.items.splice(this.items.indexOf(booking), 1);
     }
+        
 }

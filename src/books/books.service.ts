@@ -6,6 +6,7 @@ export class BooksService {
     private items: Book[] = [...books];
     private nextId = 11;
 
+        /* ดึงรายการหนังสือแบบกรองหมวดหมู่และแบ่งหน้า */
     findAll(category: string | undefined, page: number, limit: number) {
         const filtered = category
             ? this.items.filter((b) => b.category === category)
@@ -30,6 +31,7 @@ export class BooksService {
         });
     }
 
+    /* ดึงข้อมูลหนังสือตามรหัส */
     findOne(id: number): Book {
         const book = this.items.find((b) => b.id === id);
         if (!book) {
