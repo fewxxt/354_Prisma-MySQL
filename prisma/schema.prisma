@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db { provider = "mysql" }
+
+//โครงสร้างตาราง
+
+model Book {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(150)
+  author    String   @db.VarChar(100)
+  category  String   @db.VarChar(30)
+  price     Decimal  @db.Decimal(10, 2)
+  year      Int
+  isbn      String?  @unique @db.VarChar(20)
+  stock     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@map("books")
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  room      String   @db.VarChar(10)
+  bookedBy  String   @db.VarChar(120)
+  date      String   @db.VarChar(20)
+  startHour Int
+  hours     Int
+  createdAt DateTime @default(now())
+
+  @@map("bookings")
+}
